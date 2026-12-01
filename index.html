@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>مختبر المخططات الانسيابية</title>
+<style>
+:root{--blue:#2563eb;--teal:#0d9488;--green:#16a34a;--orange:#ea580c;--ink:#0f172a;--mut:#64748b;--bg:#f1f5f9;--card:#fff;--line:#e2e8f0}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",Tahoma,"Noto Naskh Arabic",Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.75;font-size:16px}
+header{background:linear-gradient(120deg,#1d4ed8,#0d9488 60%,#16a34a);color:#fff;padding:18px 16px 14px;text-align:center}
+header h1{margin:0;font-size:1.6rem}
+header p{margin:4px 0 0;opacity:.92;font-size:.95rem}
+.nav{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--line);display:flex;gap:6px;overflow-x:auto;padding:8px 10px}
+.nav button{white-space:nowrap;border:2px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;font:inherit;font-size:.92rem;cursor:pointer;color:var(--ink)}
+.nav button.on{background:var(--c,var(--ink));border-color:var(--c,var(--ink));color:#fff}
+.page{display:none;max-width:1180px;margin:0 auto;padding:14px}
+.page.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:0 2px 8px rgba(15,23,42,.05)}
+.card h3{margin:0 0 8px;font-size:1.05rem}
+h2{margin:0 0 6px}
+.grid2{display:grid;grid-template-columns:minmax(280px,360px) 1fr;gap:14px;align-items:start}
+.stack{display:flex;flex-direction:column;gap:12px}
+@media(max-width:820px){.grid2{grid-template-columns:1fr}}
+.story{border-inline-start:6px solid var(--c,var(--blue));margin-bottom:12px}
+.story p{margin:4px 0}
+.ex{display:inline-block;background:var(--t,#dbeafe);color:var(--ink);border-radius:10px;padding:2px 12px;font-weight:700}
+.btn{border:0;border-radius:10px;padding:9px 16px;font:inherit;font-weight:700;cursor:pointer;background:var(--c,var(--blue));color:#fff;margin:2px}
+.btn.sec{background:#e2e8f0;color:var(--ink)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btns{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.fields{display:flex;flex-wrap:wrap;gap:10px}
+.fld{display:flex;flex-direction:column;font-size:.92rem;font-weight:600;flex:1;min-width:130px}
+.fld input{font:inherit;padding:8px;border:2px solid var(--line);border-radius:10px;direction:ltr;text-align:center;font-size:1.1rem;margin-top:2px}
+.fld input:focus{outline:none;border-color:var(--c,var(--blue))}
+.fld.nxt input{border-color:var(--c);box-shadow:0 0 0 4px var(--t)}
+.warn{background:#fef2f2;color:#b91c1c;border-radius:10px;padding:6px 10px;margin-top:8px;font-size:.92rem}
+.f{direction:ltr;unicode-bidi:isolate;display:inline-block;font-family:Consolas,"Courier New",monospace;font-weight:700}
+.flow{display:flex;justify-content:center}
+.flowsvg{width:100%;max-width:340px;height:auto}
+.nd{fill:#fff;stroke:var(--c,#2563eb);stroke-width:2.5;transition:fill .25s}
+.nd.done{fill:var(--t,#dbeafe)}
+.nd.active{fill:var(--c);animation:pulse 1.2s infinite}
+.nd.err{stroke:#dc2626;fill:#fee2e2}
+.nd.ok{stroke:#16a34a;fill:#dcfce7}
+.nd.pick{cursor:pointer}
+@keyframes pulse{0%,100%{filter:drop-shadow(0 0 0 transparent)}50%{filter:drop-shadow(0 0 7px var(--c))}}
+.nt{font-size:14.5px;text-anchor:middle;dominant-baseline:central;fill:#0f172a;unicode-bidi:plaintext;pointer-events:none}
+.nt.on{fill:#fff;font-weight:700}
+.nn{font-size:11px;text-anchor:middle;dominant-baseline:central;fill:#fff;pointer-events:none;font-weight:700}
+.expl{min-height:86px}
+.stepno{color:var(--mut);font-size:.85rem;font-weight:700}
+.done{background:#dcfce7;color:#166534;border-radius:10px;padding:6px 10px;margin-top:8px;font-weight:700}
+.screen{background:#0f172a;color:#4ade80;font-family:Consolas,monospace;direction:ltr;text-align:left;padding:8px 12px;border-radius:10px;min-height:42px;margin-top:8px}
+.screen .dim{opacity:.4}
+table.tr{border-collapse:collapse;width:100%;font-size:.92rem}
+.tr th,.tr td{border:1px solid var(--line);padding:4px 8px;text-align:center}
+.tr th{background:var(--t,#dbeafe)}
+.tr td:nth-child(2){unicode-bidi:plaintext;text-align:center}
+.tr tr.cur td{background:#fffbeb}
+.tr td.chg{background:var(--c);color:#fff;font-weight:700}
+.tracewrap{overflow-x:auto}
+.vsvg{width:100%;max-width:420px;height:auto;display:block;margin:auto}
+.dim{fill:#94a3b8;font-size:14px;font-weight:700;direction:ltr}
+.dim.on{fill:#0f172a}
+.march{animation:march 1s linear infinite}
+@keyframes march{to{stroke-dashoffset:-16}}
+.calc{background:var(--t,#dbeafe);border-radius:10px;padding:6px 12px;margin-top:8px;font-weight:600}
+.tip{background:#fff7ed;border:1px dashed #fb923c;border-radius:10px;padding:8px 12px;margin-top:8px;font-size:.95rem}
+.bars{display:flex;flex-direction:column;gap:8px}
+.bar{display:flex;align-items:center;gap:8px}
+.bar b{min-width:34px;text-align:center}
+.trk{flex:1;background:#f1f5f9;border-radius:8px;height:22px;overflow:hidden}
+.fill{height:100%;transition:width .5s}
+.c1{background:#2563eb}.c2{background:#0d9488}.c3{background:#ea580c}
+.spd{font-size:.88rem;margin-inline-start:8px}
+.spd select{font:inherit;padding:3px;border-radius:6px}
+/* symbols */
+.symgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:10px 0}
+.symbtn{border:2px solid var(--line);background:#fff;border-radius:14px;padding:8px;cursor:pointer;font:inherit;text-align:center}
+.symbtn.on{border-color:var(--c);box-shadow:0 0 0 4px var(--t)}
+.symbtn.seen::after{content:"✔";color:#16a34a;margin-inline-start:6px}
+.symbtn svg{width:100%;height:64px}
+.big svg{width:100%;max-width:300px;height:auto}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:700px){.two{grid-template-columns:1fr}}
+/* drag */
+.slot{border:2px dashed #94a3b8;border-radius:12px;padding:8px 12px;min-height:46px;display:flex;align-items:center;gap:8px;background:#f8fafc;cursor:pointer;transition:.2s}
+.slot.fix{border-style:solid;border-color:#16a34a;background:#dcfce7;font-weight:700}
+.slot.bad{border-color:#dc2626;background:#fee2e2;animation:shake .35s}
+.slot.hot{border-color:var(--blue);background:#eff6ff}
+.slot .no{background:#475569;color:#fff;border-radius:50%;width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;font-size:.8rem;flex:none}
+.sarrow{text-align:center;color:#64748b;line-height:1}
+@keyframes shake{25%{transform:translateX(5px)}75%{transform:translateX(-5px)}}
+.chip{display:inline-block;border:2px solid var(--blue);background:#fff;color:var(--ink);border-radius:12px;padding:8px 14px;margin:4px;cursor:grab;font-weight:700;direction:ltr;unicode-bidi:plaintext;user-select:none}
+.chip.sel{background:var(--blue);color:#fff}
+.pal{display:flex;gap:8px;flex-wrap:wrap}
+.pal .pb{border:2px solid var(--line);background:#fff;border-radius:12px;padding:4px 8px;cursor:grab;font:inherit;font-size:.85rem}
+.pal .pb.sel{border-color:var(--blue);box-shadow:0 0 0 4px #dbeafe}
+.pal .pb svg{width:90px;height:44px;display:block}
+.msg{border-radius:10px;padding:8px 12px;margin-top:10px;min-height:42px;background:#f1f5f9}
+.msg.ok{background:#dcfce7;color:#166534}.msg.no{background:#fee2e2;color:#991b1b}
+.steps{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.steps button{border:2px solid var(--line);background:#fff;border-radius:999px;padding:5px 14px;font:inherit;cursor:pointer}
+.steps button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.steps button.dn::after{content:" ✔"}
+/* quiz */
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin:10px 0}
+.opt{border:2px solid var(--line);background:#fff;border-radius:12px;padding:10px;font:inherit;cursor:pointer;text-align:center}
+.opt:hover:not(:disabled){border-color:var(--blue)}
+.opt.right{background:#dcfce7;border-color:#16a34a}
+.opt.wrong{background:#fee2e2;border-color:#dc2626}
+.opt svg{width:110px;height:56px;display:block;margin:0 auto 4px}
+.prog{height:8px;background:#e2e8f0;border-radius:6px;overflow:hidden;margin-bottom:10px}
+.prog div{height:100%;background:linear-gradient(90deg,var(--blue),var(--teal));transition:width .4s}
+input.num{font:inherit;font-size:1.2rem;padding:8px;border:2px solid var(--line);border-radius:10px;width:140px;text-align:center;direction:ltr}
+/* compare */
+.cmpwrap{overflow-x:auto}
+table.cmp{border-collapse:collapse;width:100%;min-width:520px}
+.cmp th,.cmp td{border:1px solid var(--line);padding:8px;text-align:center;vertical-align:top}
+.cmp th.rh{background:#f8fafc;text-align:start;width:150px}
+.cmp thead th{color:#fff;cursor:pointer}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.chips button{border:2px solid var(--c);background:#fff;color:var(--c);border-radius:999px;padding:6px 16px;font:inherit;font-weight:700;cursor:pointer}
+.chips button.on{background:var(--c);color:#fff}
+.minis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:12px}
+.minis .card{padding:8px;text-align:center}
+.minis .flowsvg{max-width:200px}
+/* builder */
+.brow{display:flex;gap:6px;align-items:center;flex-wrap:wrap;background:#f8fafc;border:2px solid var(--line);border-radius:12px;padding:6px 8px;margin-top:8px}
+.brow.err{border-color:#dc2626;background:#fef2f2}.brow.good{border-color:#16a34a;background:#f0fdf4}
+.brow select{font:inherit;padding:5px;border-radius:8px;border:1px solid #cbd5e1;max-width:100%}
+.brow .bn{background:#475569;color:#fff;border-radius:50%;width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;font-size:.8rem}
+.brow button{border:0;background:#e2e8f0;border-radius:8px;padding:4px 9px;cursor:pointer;font:inherit}
+.bfb{color:#b91c1c;font-size:.9rem;margin:2px 8px 0}
+.tabs2{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.tabs2 button{border:2px solid var(--c);background:#fff;color:var(--c);border-radius:12px;padding:6px 12px;font:inherit;font-weight:700;cursor:pointer}
+.tabs2 button.on{background:var(--c);color:#fff}
+.final{text-align:center;padding:14px}
+.final .big{font-size:2.4rem}
+footer{text-align:center;color:var(--mut);font-size:.85rem;padding:18px}
+</style>
+</head>
+<body>
+<header>
+  <h1>🧪 مختبر المخططات الانسيابية</h1>
+  <p>السنة الأولى ثانوي — نتعلّم بالمشاهدة والتجريب والتفاعل</p>
+  <p style="margin-top:8px;font-weight:700;direction:ltr;font-size:1.05rem">✍️ lagari</p>
+</header>
+<nav class="nav" id="nav"></nav>
+<main id="main"></main>
+<footer>مختبر افتراضي يعمل دون اتصال بالإنترنت • اضغط على الأزرار وجرّب قيمًا مختلفة<br>إعداد: <span dir="ltr" style="font-weight:700">lagari</span></footer>
+
+<script>
+"use strict";
+/* ============ أدوات عامة ============ */
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const TINT={'#2563eb':'#dbeafe','#0d9488':'#ccfbf1','#16a34a':'#dcfce7','#ea580c':'#ffedd5'};
+const fmt=n=>String(Math.round(n*1e4)/1e4);
+const P=x=>x<0?'('+fmt(x)+')':fmt(x);
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+let uid=0;
+const SH={start:'oval',end:'oval',in:'io',out:'io',proc:'proc',dec:'dec'};
+const SHAPE_NAME={oval:'الشكل البيضاوي',io:'متوازي الأضلاع',proc:'المستطيل',dec:'المعين'};
+const SHAPE_FN={oval:'مخصص للبداية والنهاية فقط.',io:'مخصص لإدخال البيانات وإخراج النتائج.',proc:'مخصص للعمليات الحسابية والمعالجة.',dec:'مخصص لاتخاذ قرار (اختبار بنعم / لا).'};
+const KIND_NAME={start:'بداية',end:'نهاية',in:'إدخال بيانات',out:'إخراج نتيجة',proc:'معالجة (عملية حسابية)'};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+function shapeEl(sh,x,y,w,h,cls='',attr=''){
+  if(sh==='oval')return `<rect class="nd ${cls}" x="${x}" y="${y}" width="${w}" height="${h}" rx="${h/2}" ${attr}/>`;
+  if(sh==='proc')return `<rect class="nd ${cls}" x="${x}" y="${y}" width="${w}" height="${h}" rx="5" ${attr}/>`;
+  if(sh==='io'){const k=Math.min(18,w/4);return `<polygon class="nd ${cls}" points="${x+k},${y} ${x+w},${y} ${x+w-k},${y+h} ${x},${y+h}" ${attr}/>`}
+  return `<polygon class="nd ${cls}" points="${x+w/2},${y} ${x+w},${y+h/2} ${x+w/2},${y+h} ${x},${y+h/2}" ${attr}/>`;
+}
+function miniShape(sh,color,label){
+  return `<svg viewBox="0 0 120 60">${shapeEl(sh,10,8,100,44,'','style="--c:'+color+'"')}${label?`<text class="nt" x="60" y="30">${esc(label)}</text>`:''}</svg>`;
+}
+
+/* رسم مخطط انسيابي حقيقي: خطوات متصلة بأسهم */
+function renderFlow(steps,o={}){
+  const id='ah'+(++uid),W=280,nx=40,nw=210,gap=30;
+  let y=12;const pos=[];
+  steps.forEach(s=>{const sh=s.shape||SH[s.kind];const h=sh==='dec'?78:sh==='oval'?46:54;pos.push({y,h,sh});y+=h+gap});
+  const H=y-gap+12,col=o.color||'#2563eb';
+  let svg=`<svg class="flowsvg" viewBox="0 0 ${W} ${H}" style="--c:${col};--t:${TINT[col]||'#dbeafe'}" role="img"><defs><marker id="${id}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#475569"/></marker></defs>`;
+  for(let i=0;i<steps.length-1;i++){
+    svg+=`<line x1="${nx+nw/2}" y1="${pos[i].y+pos[i].h}" x2="${nx+nw/2}" y2="${pos[i+1].y-1}" stroke="#475569" stroke-width="2" marker-end="url(#${id})"/>`;
+  }
+  steps.forEach((s,i)=>{
+    const p=pos[i];let cls='';
+    if(o.states&&o.states[i])cls=o.states[i];
+    else if(o.visited){if(o.active===i&&!o.finished)cls='active';else if(o.visited.has(i))cls='done'}
+    else if(o.finished)cls='done';
+    else if(o.active===i)cls='active';
+    else if(o.active>i)cls='done';
+    if(o.pick)cls+=' pick';
+    svg+=`<g data-i="${i}">${shapeEl(p.sh,nx,p.y,nw,p.h,cls)}<text class="nt ${cls.includes('active')?'on':''}" x="${nx+nw/2}" y="${p.y+p.h/2}" ${s.text.length>22?'style="font-size:12.5px"':''}>${esc(s.text)}</text><circle cx="16" cy="${p.y+p.h/2}" r="11" fill="${col}"/><text class="nn" x="16" y="${p.y+p.h/2}">${i+1}</text></g>`;
+  });
+  return svg+'</svg>';
+}
+
+/* ============ محرك المحاكاة ============ */
+function genericExplain(st,v){
+  if(st.kind==='start')return 'نعلن بداية البرنامج.';
+  if(st.kind==='end')return 'انتهى البرنامج ✔';
+  if(st.kind==='in')return `نقرأ القيمة التي أدخلها المستخدم ونخزنها في المتغير <span class="f">${st.var}</span> ⇒ <span class="f">${st.var} = ${fmt(v[st.var])}</span>`;
+  if(st.kind==='proc')return `ننفّذ العملية <span class="f">${esc(st.text)}</span> فتصبح <span class="f">${st.var} = ${fmt(v[st.var])}</span>`;
+  return `نعرض قيمة <span class="f">${st.var}</span> على الشاشة: <b>${fmt(v[st.var])}</b>`;
+}
+function makeSim(cfg,mount){
+  const C=cfg.color,n=cfg.steps.length;
+  const S={idx:-1,nextIdx:0,visited:new Set(),v:{},trace:[],screen:[],timer:null,fin:false};
+  mount.innerHTML=`<div class="grid2" style="--c:${C};--t:${TINT[C]}">
+    <div class="card"><h3>🔷 المخطط الانسيابي</h3><div class="flow"></div></div>
+    <div class="stack">
+      <div class="card"><h3>✏️ القيم التي تختارها</h3>
+        <div class="fields">${cfg.vars.map(x=>`<label class="fld" data-f="${x.n}"><span>${x.label}</span><input type="number" step="any" inputmode="decimal" data-v="${x.n}" value="${x.def}"></label>`).join('')}</div>
+        <div class="warn" hidden></div>
+        <div style="margin-top:8px"><button class="btn sec b-ex">↩ القيم المثالية</button></div></div>
+      <div class="card"><div class="btns"><button class="btn b-next">⏭ الخطوة التالية</button><button class="btn b-auto">▶ تشغيل تلقائي</button><button class="btn sec b-reset">↺ إعادة المحاكاة</button>
+        <label class="spd">السرعة <select class="sp"><option value="2200">بطيئة</option><option value="1400" selected>عادية</option><option value="700">سريعة</option></select></label></div></div>
+      <div class="card"><h3>💬 ماذا يحدث الآن؟</h3><div class="expl"></div><div class="screen"></div></div>
+      ${cfg.visual?`<div class="card"><h3>${cfg.visTitle||'🖼️ الرسم'}</h3>${cfg.visExtra||''}<div class="vis"></div><div class="vnote"></div></div>`:''}
+      <div class="card"><h3>📋 جدول تتبع المتغيرات</h3><div class="tracewrap"></div></div>
+    </div></div>`;
+  const q=s=>mount.querySelector(s);
+  const nums=()=>{const o={};cfg.vars.forEach(x=>o[x.n]=parseFloat(q(`[data-v="${x.n}"]`).value));return o};
+  function chk(name){
+    const x=cfg.vars.find(z=>z.n===name),val=parseFloat(q(`[data-v="${name}"]`).value);
+    if(!isFinite(val))return `أدخل عددًا في خانة «${x.label}».`;
+    if(val<x.min||val>x.max)return `القيمة في «${x.label}» يجب أن تكون بين ${x.min} و ${x.max}.`;
+    return '';
+  }
+  function showWarn(m){const w=q('.warn');w.hidden=!m;w.textContent=m||''}
+  function stop(){if(S.timer){clearInterval(S.timer);S.timer=null}q('.b-auto').textContent='▶ تشغيل تلقائي'}
+  function reset(){stop();S.idx=-1;S.nextIdx=0;S.visited=new Set();S.v={};S.trace=[];S.screen=[];S.fin=false;renderAll()}
+  function next(){
+    if(S.fin)return false;
+    const k=S.nextIdx,st=cfg.steps[k];
+    if(st.kind==='in'){const e=chk(st.var);if(e){showWarn(e);return false}}
+    showWarn('');
+    S.idx=k;S.visited.add(k);
+    let tx=st.text;
+    if(st.kind==='in')S.v[st.var]=parseFloat(q(`[data-v="${st.var}"]`).value);
+    else if(st.kind==='proc')S.v[st.var]=Math.round(st.calc(S.v)*1e6)/1e6;
+    else if(st.kind==='out')S.screen.push(st.msg?st.msg:st.var+' = '+fmt(S.v[st.var]));
+    if(st.kind==='dec'){const yes=st.test(S.v);S.nextIdx=yes?st.yes:st.no;tx=st.text+' ⇒ '+(yes?'نعم':'لا')}
+    else S.nextIdx=st.to!==undefined?st.to:k+1;
+    S.trace.push({text:tx,vals:Object.assign({},S.v),ch:st.var&&st.kind!=='out'?st.var:null});
+    if(st.kind==='end')S.fin=true;
+    renderAll();return true;
+  }
+  function renderVis(){
+    if(!cfg.visual)return;
+    const r=cfg.visual(S,nums(),mount);
+    q('.vis').innerHTML=r.html;q('.vnote').innerHTML=r.note||'';
+  }
+  function renderAll(){
+    q('.flow').innerHTML=(cfg.layout||renderFlow)(cfg.steps,{active:S.idx,finished:S.fin,visited:S.visited,color:C});
+    let h;
+    if(S.idx<0)h=cfg.intro||'اضغط «الخطوة التالية» لتنفيذ أول تعليمة. يمكنك قبل ذلك تغيير القيم.';
+    else{const st=cfg.steps[S.idx];h=`<div class="stepno">${cfg.branch?'الخطوة '+S.trace.length:'الخطوة '+(S.idx+1)+' من '+n}</div>`+(st.explain?st.explain(S.v):genericExplain(st,S.v))}
+    if(S.fin)h+=`<div class="done">✔ اكتمل التنفيذ. ${cfg.final?cfg.final(S.v):''}</div>`;
+    q('.expl').innerHTML=h;
+    q('.screen').innerHTML=S.screen.length?S.screen.map(s=>`<div>&gt; ${s}</div>`).join(''):'<span class="dim">&gt; (الشاشة فارغة)</span>';
+    const tv=cfg.trace;
+    let t=`<table class="tr" style="--c:${C};--t:${TINT[C]}"><thead><tr><th>#</th><th>التعليمة المنفّذة</th>${tv.map(x=>`<th class="f">${x}</th>`).join('')}</tr></thead><tbody>`;
+    if(!S.trace.length)t+=`<tr><td colspan="${tv.length+2}" style="color:#64748b">سيمتلئ الجدول أثناء التنفيذ</td></tr>`;
+    S.trace.forEach((r,i)=>{t+=`<tr class="${i===S.trace.length-1?'cur':''}"><td>${i+1}</td><td>${esc(r.text)}</td>${tv.map(x=>`<td class="${r.ch===x?'chg':''}">${r.vals[x]===undefined?'—':fmt(r.vals[x])}</td>`).join('')}</tr>`});
+    q('.tracewrap').innerHTML=t+'</tbody></table>';
+    q('.b-next').disabled=S.fin;
+    const nx=cfg.steps[S.nextIdx];
+    $$('.fld',mount).forEach(f=>f.classList.toggle('nxt',!!nx&&nx.kind==='in'&&nx.var===f.dataset.f));
+    renderVis();
+  }
+  q('.b-next').onclick=()=>{stop();next()};
+  q('.b-reset').onclick=reset;
+  q('.b-auto').onclick=()=>{
+    if(S.timer){stop();return}
+    if(S.fin)reset();
+    q('.b-auto').textContent='⏸ إيقاف مؤقت';
+    const go=()=>{if(!next())stop()};
+    go();
+    if(!S.fin)S.timer=setInterval(go,parseInt(q('.sp').value));
+    else stop();
+  };
+  q('.b-ex').onclick=()=>{cfg.vars.forEach(x=>q(`[data-v="${x.n}"]`).value=x.def);showWarn('');reset()};
+  mount.addEventListener('input',e=>{
+    if(e.target.matches('[data-v]')){
+      const msg=cfg.vars.map(x=>chk(x.n)).find(Boolean);
+      showWarn(msg||'');
+      if(S.idx>=0||S.timer)reset();else renderVis();
+    }
+  });
+  mount.addEventListener('change',e=>{if(e.target.matches('.vx'))renderVis()});
+  q('.sp').onchange=()=>{if(S.timer){stop();q('.b-auto').click()}};
+  renderAll();
+  return {reset,stop};
+}
+
+/* ============ الرسوم التوضيحية ============ */
+function visSum(S,L){
+  const a=isFinite(L.A)?L.A:0,b=isFinite(L.B)?L.B:0,mx=Math.max(1,Math.abs(a),Math.abs(b),Math.abs(a+b));
+  const row=(nm,val,on,cl)=>`<div class="bar"><b class="f">${nm}</b><div class="trk"><div class="fill ${cl}" style="width:${on?Math.abs(val)/mx*100:0}%;${on&&val<0?'background:#ef4444':''}"></div></div><b class="f">${on?fmt(val):'؟'}</b></div>`;
+  const A=S.v.A!==undefined,B=S.v.B!==undefined,Sd=S.v.S!==undefined;
+  return {html:`<div class="bars" dir="ltr">${row('A',A?S.v.A:a,A,'c1')}${row('B',B?S.v.B:b,B,'c2')}${row('S',Sd?S.v.S:0,Sd,'c3')}</div>`,
+    note:Sd?`<div class="calc">S = <span class="f">${P(S.v.A)} + ${P(S.v.B)} = ${fmt(S.v.S)}</span></div>`:`<div class="tip">تظهر الأعمدة تدريجيًا كلما خُزّنت قيمة جديدة في الذاكرة.</div>`};
+}
+function dimTop(x,y,w,txt,on){return `<line x1="${x}" y1="${y}" x2="${x+w}" y2="${y}" stroke="${on?'#0f172a':'#cbd5e1'}" stroke-width="2" ${on?'':'stroke-dasharray="5 4"'}/><line x1="${x}" y1="${y-5}" x2="${x}" y2="${y+5}" stroke="${on?'#0f172a':'#cbd5e1'}" stroke-width="2"/><line x1="${x+w}" y1="${y-5}" x2="${x+w}" y2="${y+5}" stroke="${on?'#0f172a':'#cbd5e1'}" stroke-width="2"/><text class="dim ${on?'on':''}" x="${x+w/2}" y="${y-8}" text-anchor="middle">${txt}</text>`}
+function dimSide(x,y,h,txt,on){return `<line x1="${x}" y1="${y}" x2="${x}" y2="${y+h}" stroke="${on?'#0f172a':'#cbd5e1'}" stroke-width="2" ${on?'':'stroke-dasharray="5 4"'}/><line x1="${x-5}" y1="${y}" x2="${x+5}" y2="${y}" stroke="${on?'#0f172a':'#cbd5e1'}" stroke-width="2"/><line x1="${x-5}" y1="${y+h}" x2="${x+5}" y2="${y+h}" stroke="${on?'#0f172a':'#cbd5e1'}" stroke-width="2"/><text class="dim ${on?'on':''}" x="${x+9}" y="${y+h/2+5}">${txt}</text>`}
+function visRect(mode,color){
+  return (S,Lv)=>{
+    const ok=isFinite(Lv.L)&&isFinite(Lv.W)&&Lv.L>0&&Lv.W>0;
+    const l=ok?Lv.L:8,w0=ok?Lv.W:4;
+    const u=Math.min(240/l,135/w0,34),w=l*u,h=w0*u,x=(380-w)/2-8,y=(230-h)/2+8;
+    const dL=S.v.L!==undefined,dW=S.v.W!==undefined,fin=mode==='perim'?S.v.P!==undefined:S.v.S!==undefined;
+    let s='<svg viewBox="0 0 380 230" class="vsvg">';
+    s+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${mode==='area'&&fin?color:'#f8fafc'}" fill-opacity="${mode==='area'&&fin?.35:1}"/>`;
+    if(mode==='area'&&u>=7){
+      for(let i=1;i<l;i++)s+=`<line x1="${x+i*u}" y1="${y}" x2="${x+i*u}" y2="${y+h}" stroke="#94a3b8" stroke-opacity=".6"/>`;
+      for(let j=1;j<w0;j++)s+=`<line x1="${x}" y1="${y+j*u}" x2="${x+w}" y2="${y+j*u}" stroke="#94a3b8" stroke-opacity=".6"/>`;
+    }
+    const pf=mode==='perim'&&fin;
+    s+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none" stroke="${pf?color:'#334155'}" stroke-width="${pf?6:2.5}" ${pf?'stroke-dasharray="10 6" class="march"':''}/>`;
+    s+=dimTop(x,y-14,w,'L = '+fmt(l),dL)+dimSide(x+w+14,y,h,'W = '+fmt(w0),dW);
+    if(fin&&w>90&&h>34)s+=`<text x="${x+w/2}" y="${y+h/2+6}" text-anchor="middle" font-size="17" font-weight="800" fill="#0f172a" direction="ltr">${mode==='perim'?'P = '+fmt(S.v.P):'S = '+fmt(S.v.S)}</text>`;
+    s+='</svg>';
+    let note;
+    if(mode==='perim')note=fin?`<div class="calc">المحيط = مجموع أطوال الأضلاع الأربعة:<br><span class="f">P = 2 × (${P(l)} + ${P(w0)}) = ${fmt(S.v.P)}</span> وحدة طول</div>`:`<div class="tip">غيّر الطول أو العرض: يتغير الرسم مباشرة. عند حساب P يُضاء المحيط كله.</div>`;
+    else note=fin?`<div class="calc">عدد المربعات الوحدوية داخل المستطيل:<br><span class="f">S = ${P(l)} × ${P(w0)} = ${fmt(S.v.S)}</span> وحدة مربعة</div>`:`<div class="tip">كل مربع صغير يمثل وحدة مساحة واحدة. بعد الحساب تُلوَّن المساحة كلها.</div>`;
+    return {html:s,note};
+  };
+}
+function visCircle(S,Lv,root){
+  const ok=isFinite(Lv.R)&&Lv.R>0,R=ok?Lv.R:3,r=Math.max(12,Math.min(R*12,118)),cx=190,cy=136;
+  const showD=root.querySelector('.showD')&&root.querySelector('.showD').checked;
+  const fin=S.v.S!==undefined,dR=S.v.R!==undefined;
+  let s='<svg viewBox="0 0 380 274" class="vsvg">';
+  s+=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="${fin?'#ea580c':'#f8fafc'}" fill-opacity="${fin?.3:1}" stroke="#ea580c" stroke-width="3"/>`;
+  if(r>=24)s+=`<rect x="${cx}" y="${cy-r}" width="${r}" height="${r}" fill="#fb923c" fill-opacity=".25" stroke="#ea580c" stroke-dasharray="5 4"/><text x="${cx+r/2}" y="${cy-r/2+5}" text-anchor="middle" font-size="12" fill="#7c2d12" direction="ltr">R × R</text>`;
+  if(showD)s+=`<line x1="${cx-r}" y1="${cy}" x2="${cx+r}" y2="${cy}" stroke="#7c3aed" stroke-width="2.5" stroke-dasharray="6 4"/><text x="${cx-r/2}" y="${cy+20}" text-anchor="middle" font-size="13" font-weight="700" fill="#7c3aed" direction="ltr">D = 2R = ${fmt(2*R)}</text>`;
+  s+=`<line x1="${cx}" y1="${cy}" x2="${cx+r}" y2="${cy}" stroke="${dR?'#0f172a':'#64748b'}" stroke-width="3"/><circle cx="${cx}" cy="${cy}" r="4" fill="#0f172a"/><text x="${cx+r/2}" y="${cy+18}" text-anchor="middle" font-size="14" font-weight="800" fill="#0f172a" direction="ltr">R = ${fmt(R)}</text>`;
+  s+='</svg>';
+  const D=2*R,wrong=3.14*D*D;
+  const note=(fin?`<div class="calc">نعوّض: <span class="f">R × R = ${P(R)} × ${P(R)} = ${fmt(R*R)}</span><br><span class="f">S = 3.14 × ${fmt(R*R)} = ${fmt(S.v.S)}</span> وحدة مربعة</div>`:`<div class="tip">المربع المنقّط ضلعه R. مساحة الدائرة ≈ 3.14 مرة مساحة هذا المربع.</div>`)+
+   (ok?`<div class="tip">⚠️ <b>المساحة تعتمد على مربع نصف القطر R × R وليس على القطر.</b><br>لو استعملنا القطر خطأً: <span class="f">3.14 × ${fmt(D)} × ${fmt(D)} = ${fmt(wrong)}</span> ← أكبر بـ 4 مرات من الصحيح <span class="f">${fmt(3.14*R*R)}</span>.</div>`:'');
+  return {html:s,note};
+}
+
+/* ============ تعريف المحاكاات الأربع ============ */
+const CFG={
+ sum:{nav:'① مجموع عددين',color:'#2563eb',title:'المحاكاة 1 — حساب مجموع عددين',
+  story:'نريد إنشاء برنامج يطلب من المستخدم إدخال عددين، ثم يحسب مجموعهما ويعرض النتيجة.',ex:'A = 5 و B = 3 ⇒ S = 8',
+  result:'مجموع العددين S',
+  vars:[{n:'A',label:'العدد الأول A',def:5,min:-999,max:999},{n:'B',label:'العدد الثاني B',def:3,min:-999,max:999}],
+  trace:['A','B','S'],visTitle:'🖼️ تخزين القيم في الذاكرة',visual:visSum,
+  final:v=>`النتيجة: <span class="f">S = ${fmt(v.S)}</span>`,
+  steps:[
+   {kind:'start',text:'بداية',explain:()=>'نعلن بداية البرنامج. لم نخزّن أي قيمة بعد، فالمتغيرات A وB وS فارغة.'},
+   {kind:'in',text:'أدخل A',var:'A',explain:v=>`نطلب من المستخدم العدد الأول ونخزنه في المتغير <span class="f">A</span> (صندوق في ذاكرة الحاسوب).<br>الآن: <span class="f">A = ${fmt(v.A)}</span>`},
+   {kind:'in',text:'أدخل B',var:'B',explain:v=>`نطلب العدد الثاني ونخزنه في المتغير <span class="f">B</span>.<br>الآن: <span class="f">B = ${fmt(v.B)}</span>`},
+   {kind:'proc',text:'S ← A + B',var:'S',calc:v=>v.A+v.B,explain:v=>`العملية الحسابية تُكتب في المستطيل. نجمع القيمتين ونخزّن الناتج في <span class="f">S</span>:<br><span class="f">S = ${P(v.A)} + ${P(v.B)} = ${fmt(v.S)}</span>`},
+   {kind:'out',text:'اكتب S',var:'S',explain:v=>`نعرض قيمة <span class="f">S</span> على الشاشة: <b>${fmt(v.S)}</b>`},
+   {kind:'end',text:'نهاية',explain:()=>'انتهى البرنامج ✔ لا يوجد سهم بعد النهاية.'}]},
+ per:{nav:'② محيط المستطيل',color:'#0d9488',title:'المحاكاة 2 — حساب محيط المستطيل',
+  story:'يريد تلميذ حساب محيط قطعة أرض مستطيلة، وهو يعرف طولها وعرضها.',ex:'L = 8 و W = 4 ⇒ P = 24',
+  result:'محيط المستطيل P',
+  vars:[{n:'L',label:'الطول L',def:8,min:0.1,max:50},{n:'W',label:'العرض W',def:4,min:0.1,max:50}],
+  trace:['L','W','P'],visTitle:'🖼️ قطعة الأرض',
+  final:v=>`النتيجة: <span class="f">P = ${fmt(v.P)}</span>`,
+  steps:[
+   {kind:'start',text:'بداية',explain:()=>'نبدأ البرنامج. لا توجد قيم مخزّنة بعد.'},
+   {kind:'in',text:'أدخل L',var:'L',explain:v=>`نقرأ طول قطعة الأرض ونخزنه في <span class="f">L</span>.<br>الآن: <span class="f">L = ${fmt(v.L)}</span>`},
+   {kind:'in',text:'أدخل W',var:'W',explain:v=>`نقرأ العرض ونخزنه في <span class="f">W</span>.<br>الآن: <span class="f">W = ${fmt(v.W)}</span>`},
+   {kind:'proc',text:'P ← 2 × (L + W)',var:'P',calc:v=>2*(v.L+v.W),explain:v=>`أولًا نجمع ما بين القوسين: <span class="f">L + W = ${fmt(v.L+v.W)}</span>.<br>ثم نضرب في 2 لأن للمستطيل طولين وعرضين: <span class="f">P = 2 × ${fmt(v.L+v.W)} = ${fmt(v.P)}</span>`},
+   {kind:'out',text:'اكتب P',var:'P',explain:v=>`نعرض المحيط على الشاشة: <b>${fmt(v.P)}</b>`},
+   {kind:'end',text:'نهاية',explain:()=>'انتهى البرنامج ✔'}]},
+ are:{nav:'③ مساحة المستطيل',color:'#16a34a',title:'المحاكاة 3 — حساب مساحة المستطيل',
+  story:'يريد تلميذ حساب مساحة قطعة أرض مستطيلة، ويعرف طولها وعرضها.',ex:'L = 8 و W = 4 ⇒ S = 32 وحدة مربعة',
+  result:'مساحة المستطيل S',
+  vars:[{n:'L',label:'الطول L',def:8,min:0.1,max:20},{n:'W',label:'العرض W',def:4,min:0.1,max:20}],
+  trace:['L','W','S'],visTitle:'🖼️ المساحة داخل المستطيل',
+  final:v=>`النتيجة: <span class="f">S = ${fmt(v.S)}</span> وحدة مربعة`,
+  steps:[
+   {kind:'start',text:'بداية',explain:()=>'نبدأ البرنامج.'},
+   {kind:'in',text:'أدخل L',var:'L',explain:v=>`نقرأ الطول ونخزنه في <span class="f">L</span>.<br>الآن: <span class="f">L = ${fmt(v.L)}</span>`},
+   {kind:'in',text:'أدخل W',var:'W',explain:v=>`نقرأ العرض ونخزنه في <span class="f">W</span>.<br>الآن: <span class="f">W = ${fmt(v.W)}</span>`},
+   {kind:'proc',text:'S ← L × W',var:'S',calc:v=>v.L*v.W,explain:v=>`المساحة = عدد المربعات الوحدوية التي تملأ المستطيل:<br><span class="f">S = ${P(v.L)} × ${P(v.W)} = ${fmt(v.S)}</span><br>انتبه: هنا نضرب ولا نجمع (الجمع يعطي المحيط).`},
+   {kind:'out',text:'اكتب S',var:'S',explain:v=>`نعرض المساحة: <b>${fmt(v.S)}</b> وحدة مربعة`},
+   {kind:'end',text:'نهاية',explain:()=>'انتهى البرنامج ✔'}]},
+ cir:{nav:'④ مساحة الدائرة',color:'#ea580c',title:'المحاكاة 4 — حساب مساحة الدائرة',
+  story:'نريد إنشاء برنامج يسمح بحساب مساحة دائرة انطلاقًا من نصف قطرها.',ex:'R = 3 ⇒ S = 28.26 وحدة مربعة',
+  result:'مساحة الدائرة S',
+  vars:[{n:'R',label:'نصف القطر R',def:3,min:0.1,max:10}],
+  trace:['R','S'],visTitle:'🖼️ الدائرة ونصف قطرها',visExtra:'<label style="display:block;margin-bottom:6px"><input type="checkbox" class="vx showD"> أظهر القطر D للمقارنة</label>',visual:visCircle,
+  final:v=>`النتيجة: <span class="f">S = ${fmt(v.S)}</span> وحدة مربعة`,
+  steps:[
+   {kind:'start',text:'بداية',explain:()=>'نبدأ البرنامج. نستعمل القيمة التقريبية π ≈ 3.14.'},
+   {kind:'in',text:'أدخل R',var:'R',explain:v=>`نقرأ نصف القطر (المسافة بين المركز والمحيط) ونخزنه في <span class="f">R</span>.<br>الآن: <span class="f">R = ${fmt(v.R)}</span>`},
+   {kind:'proc',text:'S ← 3.14 × R × R',var:'S',calc:v=>3.14*v.R*v.R,explain:v=>`نحسب أولًا مربع نصف القطر: <span class="f">R × R = ${P(v.R)} × ${P(v.R)} = ${fmt(v.R*v.R)}</span><br>ثم: <span class="f">S = 3.14 × ${fmt(v.R*v.R)} = ${fmt(v.S)}</span><br>تذكّر: نستعمل R وليس القطر D.`},
+   {kind:'out',text:'اكتب S',var:'S',explain:v=>`نعرض المساحة: <b>${fmt(v.S)}</b> وحدة مربعة`},
+   {kind:'end',text:'نهاية',explain:()=>'انتهى البرنامج ✔'}]}
+};
+CFG.per.visual=visRect('perim','#0d9488');
+CFG.are.visual=visRect('area','#16a34a');
+
+/* ============ صفحة الرموز ============ */
+const SYM=[
+ {id:'oval',sh:'oval',name:'الشكل البيضاوي',label:'بداية / نهاية',role:'يدل على بداية المخطط ونهايته.',when:'نستعمله مرتين فقط: في أول المخطط (بداية) وفي آخره (نهاية).',ex:'«بداية» في الأعلى و«نهاية» في الأسفل.',tip:'لا يدخل أي سهم إلى البداية، ولا يخرج أي سهم من النهاية.'},
+ {id:'io',sh:'io',name:'متوازي الأضلاع',label:'أدخل A / اكتب S',role:'يدل على إدخال البيانات (قراءة) وإخراج النتائج (عرض).',when:'عندما نطلب قيمة من المستخدم أو نعرض له نتيجة.',ex:'«أدخل A» لقراءة عدد، و«اكتب S» لعرض المجموع.',tip:'ندخل المعطيات قبل المعالجة ونعرض النتائج بعدها.'},
+ {id:'proc',sh:'proc',name:'المستطيل',label:'S ← A + B',role:'يدل على المعالجة: العمليات الحسابية والتخزين في متغير.',when:'عندما نحسب شيئًا بصيغة رياضية.',ex:'<span class="f">S ← A + B</span> : نحسب A + B ثم نخزن الناتج في S.',tip:'السهم ← يعني: احسب الطرف الأيمن ثم ضع النتيجة في المتغير الذي على اليسار.'},
+ {id:'dec',sh:'dec',name:'المعين',label:'هل A > B ؟',role:'يدل على اتخاذ قرار: اختبار جوابه «نعم» أو «لا».',when:'عندما يختلف مسار التنفيذ حسب شرط معيّن.',ex:'«هل A > B ؟» : يخرج منه سهمان، أحدهما «نعم» والآخر «لا».',tip:'المحاكاات الأربع الأولى متتالية فلا تحتاج إلى معين. ستجده في «تمرين: المعدل» (ناجح / راسب).'},
+ {id:'arr',sh:'arr',name:'الأسهم',label:'اتجاه التنفيذ',role:'تربط الرموز وتحدد ترتيب تنفيذ التعليمات.',when:'بين كل رمزين متتاليين.',ex:'نتبع الأسهم من «بداية» إلى «نهاية» دون قفز.',tip:'تنفَّذ التعليمات بالترتيب الذي تشير إليه الأسهم.'}
+];
+function symBig(s,col){
+  if(s.sh==='arr')return `<svg viewBox="0 0 200 150" style="--c:${col}"><defs><marker id="sa" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#475569"/></marker></defs><rect x="50" y="8" width="100" height="32" rx="16" class="nd"/><text class="nt" x="100" y="24">بداية</text><line x1="100" y1="40" x2="100" y2="104" stroke="#475569" stroke-width="3" marker-end="url(#sa)"/><rect x="50" y="108" width="100" height="32" rx="16" class="nd"/><text class="nt" x="100" y="124">نهاية</text></svg>`;
+  if(s.sh==='dec')return `<svg viewBox="0 0 240 170" style="--c:${col}"><defs><marker id="sb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#475569"/></marker></defs>${shapeEl('dec',50,10,140,90,'')}<text class="nt" x="120" y="55" style="direction:ltr">A &gt; B ؟</text><line x1="50" y1="55" x2="14" y2="55" stroke="#475569" stroke-width="2.5"/><line x1="14" y1="55" x2="14" y2="130" stroke="#475569" stroke-width="2.5" marker-end="url(#sb)"/><text x="30" y="46" font-size="14" font-weight="700" fill="#166534">نعم</text><line x1="190" y1="55" x2="226" y2="55" stroke="#475569" stroke-width="2.5"/><line x1="226" y1="55" x2="226" y2="130" stroke="#475569" stroke-width="2.5" marker-end="url(#sb)"/><text x="196" y="46" font-size="14" font-weight="700" fill="#b91c1c">لا</text></svg>`;
+  return `<svg viewBox="0 0 240 110" style="--c:${col}">${shapeEl(s.sh,25,22,190,64,'')}<text class="nt" x="120" y="54" style="font-size:18px">${esc(s.label)}</text></svg>`;
+}
+function initSymbols(root){
+  const seen=new Set();let cur='oval';
+  root.innerHTML=`<div class="card story" style="--c:#2563eb"><h2>ما هو المخطط الانسيابي؟</h2>
+   <p>المخطط الانسيابي (Organigramme) رسم يشرح <b>خطوات حل مشكلة</b> بالترتيب باستعمال رموز هندسية وأسهم، تمامًا كوصفة الطبخ: مكوّنات (مدخلات) ← تحضير (معالجة) ← طبق جاهز (مخرجات).</p>
+   <p>تعرّف الآن على الرموز الأساسية: <b>انقر على كل رمز</b> لتعرف وظيفته.</p></div>
+   <div class="card"><div class="symgrid"></div><div class="two"><div class="big sbig" style="text-align:center"></div><div class="sinfo"></div></div><div class="sdone"></div></div>`;
+  function draw(){
+    $('.symgrid',root).innerHTML=SYM.map(s=>`<button class="symbtn ${s.id===cur?'on':''} ${seen.has(s.id)?'seen':''}" data-s="${s.id}" style="--c:#2563eb;--t:#dbeafe">${s.sh==='arr'?`<svg viewBox="0 0 120 60"><defs><marker id="sm" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#475569"/></marker></defs><line x1="10" y1="30" x2="100" y2="30" stroke="#475569" stroke-width="3" marker-end="url(#sm)"/></svg>`:miniShape(s.sh,'#2563eb','')}<div><b>${s.name}</b></div></button>`).join('');
+    const s=SYM.find(z=>z.id===cur);
+    $('.sbig',root).innerHTML=symBig(s,'#2563eb');
+    $('.sinfo',root).innerHTML=`<h3>${s.name}</h3><p><b>وظيفته:</b> ${s.role}</p><p><b>متى نستعمله؟</b> ${s.when}</p><p><b>مثال:</b> ${s.ex}</p><div class="tip">💡 ${s.tip}</div>`;
+    $('.sdone',root).innerHTML=seen.size===SYM.length?`<div class="done">✔ تعرّفت على الرموز الخمسة! انتقل إلى «① مجموع عددين» لترى المخطط ينفَّذ خطوة بخطوة.</div>`:`<p style="color:#64748b">اطّلعت على ${seen.size} من ${SYM.length} رموز.</p>`;
+  }
+  root.onclick=e=>{const b=e.target.closest('.symbtn');if(b){cur=b.dataset.s;seen.add(cur);draw()}};
+  seen.add(cur);draw();
+}
+
+/* ============ صفحة المحاكاة ============ */
+function initSimPage(root,key){
+  const c=CFG[key];
+  root.innerHTML=`<div class="card story" style="--c:${c.color};--t:${TINT[c.color]}"><h2>${c.title}</h2><p><b>وضعية مشكلة:</b> ${c.story}</p><p>مثال: <span class="ex">${c.ex}</span></p>${key==='cir'?'<div class="tip">📌 <b>ملاحظة مهمة:</b> نعتمد القيمة التقريبية π = 3.14. ومساحة الدائرة تعتمد على <b>مربع نصف القطر</b> (R × R) وليس على القطر.</div>':''}</div><div class="simhost"></div>`;
+  makeSim(c,$('.simhost',root));
+}
+
+/* ============ أنا من ينفذ المخطط ============ */
+const DBL=[
+ {id:'start',role:'start',text:'بداية',reason:'كل مخطط يبدأ ببداية: نعلن أولًا أن البرنامج انطلق.',okm:'البداية دائمًا في أول المخطط.'},
+ {id:'in',role:'in',text:'أدخل N',reason:'الإدخال يأتي بعد البداية مباشرة: لا يمكن معالجة قيمة لم نحصل عليها بعد.',okm:'نحصل على القيمة N قبل أي حساب.'},
+ {id:'proc',role:'proc',text:'D ← 2 × N',reason:'الحساب يتم بعد معرفة N وقبل عرض النتيجة: المتغير D لا قيمة له قبل هذه العملية.',okm:'نحسب ضعف N ونخزنه في D.'},
+ {id:'out',role:'out',text:'اكتب D',reason:'لا يمكن عرض D قبل حسابه: العرض يأتي بعد المعالجة.',okm:'نعرض النتيجة بعد حسابها.'},
+ {id:'end',role:'end',text:'نهاية',reason:'النهاية تأتي في آخر المخطط، بعد عرض النتيجة.',okm:'النهاية في آخر المخطط.'}
+];
+const DBLSTEPS=DBL.map(d=>({kind:d.role,text:d.text}));
+function initExercise(root){
+  const st={stage:1,done:[false,false,false]};
+  root.innerHTML=`<div class="card story" style="--c:#0d9488"><h2>🧩 أنا من ينفّذ المخطط</h2><p><b>الوضعية:</b> نريد برنامجًا يطلب عددًا N ثم يحسب <b>ضعفه</b> D ويعرضه. المخطط غير مكتمل: أكمله بنفسك على ثلاث مراحل.</p><p style="color:#64748b">يمكنك السحب والإفلات، أو النقر على العنصر ثم النقر على المكان المطلوب (مناسب للهاتف).</p></div>
+   <div class="steps"></div><div class="card exbody"></div>`;
+  const body=$('.exbody',root);
+  function nav(){$('.steps',root).innerHTML=[['1) رتّب المراحل'],['2) اختر الرمز المناسب'],['3) حدّد الأدوار']].map((t,i)=>`<button class="${st.stage===i+1?'on':''} ${st.done[i]?'dn':''}" data-g="${i+1}">${t}</button>`).join('')}
+  $('.steps',root).onclick=e=>{const b=e.target.closest('button');if(b){st.stage=+b.dataset.g;go()}};
+  function go(){nav();[null,stage1,stage2,stage3][st.stage]()}
+  function nextBtn(){return st.stage<3?`<div style="margin-top:10px"><button class="btn b-nx" style="--c:#0d9488">المرحلة التالية ⏭</button></div>`:''}
+  /* المرحلة 1 */
+  function stage1(){
+    const slots=Array(5).fill(null);let pool=shuffle(DBL.map(d=>d.id));if(pool.join()===DBL.map(d=>d.id).join())pool.reverse();let sel=null;
+    body.innerHTML=`<div class="two"><div><h3>المخطط (رتّب التعليمات من الأعلى إلى الأسفل)</h3><div class="slots"></div></div><div><h3>بطاقات التعليمات</h3><div class="pool"></div><div class="msg">اختر بطاقة ثم ضعها في المكان الذي تراه مناسبًا.</div></div></div><div class="fin"></div>`;
+    const msg=$('.msg',body);
+    function draw(){
+      $('.slots',body).innerHTML=slots.map((s,i)=>{const d=s&&DBL.find(z=>z.id===s);return `<div class="slot ${d?'fix':''}" data-i="${i}"><span class="no">${i+1}</span>${d?`<span style="direction:ltr;unicode-bidi:plaintext">${d.text}</span>`:'<span style="color:#94a3b8">اسحب تعليمة إلى هنا</span>'}</div>${i<4?'<div class="sarrow">▼</div>':''}`}).join('');
+      $('.pool',body).innerHTML=pool.map(id=>`<span class="chip ${sel===id?'sel':''}" draggable="true" data-c="${id}">${DBL.find(z=>z.id===id).text}</span>`).join('')||'<span style="color:#16a34a">✔ لا توجد بطاقات متبقية</span>';
+      if(pool.length===0){
+        $('.fin',body).innerHTML=`<div class="done">🎉 أحسنت! أكملت ترتيب المخطط بنفسك.</div><div class="big" style="margin-top:8px">${renderFlow(DBLSTEPS,{color:'#0d9488',states:DBL.map(()=>'ok')})}</div>`+nextBtn();
+        st.done[0]=true;nav();const b=$('.b-nx',body);if(b)b.onclick=()=>{st.stage=2;go()};
+      }
+    }
+    function tryPlace(cardId,i){
+      if(slots[i])return;
+      const d=DBL.find(z=>z.id===cardId),slotEl=$(`.slot[data-i="${i}"]`,body);
+      if(DBL[i].id===cardId){slots[i]=cardId;pool=pool.filter(x=>x!==cardId);sel=null;msg.className='msg ok';msg.textContent='✔ صحيح! '+d.okm;draw()}
+      else{slotEl.classList.add('bad');setTimeout(()=>slotEl.classList.remove('bad'),400);msg.className='msg no';msg.textContent='✖ «'+d.text+'» ليست في هذا المكان. '+d.reason;sel=null;setTimeout(draw,420)}
+    }
+    body.onclick=e=>{
+      const c=e.target.closest('.chip'),s=e.target.closest('.slot');
+      if(c){sel=sel===c.dataset.c?null:c.dataset.c;draw()}
+      else if(s&&sel)tryPlace(sel,+s.dataset.i);
+    };
+    body.ondragstart=e=>{const c=e.target.closest('.chip');if(c){e.dataTransfer.setData('text/plain',c.dataset.c);sel=c.dataset.c}};
+    body.ondragover=e=>{if(e.target.closest('.slot'))e.preventDefault()};
+    body.ondrop=e=>{const s=e.target.closest('.slot');if(s){e.preventDefault();tryPlace(e.dataTransfer.getData('text/plain'),+s.dataset.i)}};
+    draw();
+  }
+  /* المرحلة 2 */
+  function stage2(){
+    const slots=Array(5).fill(null);let sel=null;
+    body.innerHTML=`<h3>اختر الرمز الهندسي المناسب لكل تعليمة</h3><div class="two"><div class="rows"></div><div><div class="pal"></div><div class="msg">انقر على رمز من اللوحة ثم على التعليمة المناسبة (أو اسحبه إليها).</div></div></div><div class="fin"></div>`;
+    const msg=$('.msg',body),shapes=['oval','io','proc','dec'];
+    $('.pal',body).innerHTML=shapes.map(s=>`<button class="pb" draggable="true" data-p="${s}">${miniShape(s,'#0d9488','')}<div>${SHAPE_NAME[s]}</div></button>`).join('');
+    function draw(){
+      $$('.pb',body).forEach(b=>b.classList.toggle('sel',b.dataset.p===sel));
+      $('.rows',body).innerHTML=DBL.map((d,i)=>`<div class="slot ${slots[i]?'fix':''}" data-i="${i}" style="justify-content:space-between"><span style="direction:ltr;unicode-bidi:plaintext;font-weight:700">${d.text}</span>${slots[i]?miniShape(slots[i],'#16a34a','').replace('<svg','<svg style="width:90px;height:44px"'):'<span style="color:#94a3b8">؟ ضع الرمز هنا</span>'}</div>${i<4?'<div class="sarrow">▼</div>':''}`).join('');
+      if(slots.every(Boolean)){
+        $('.fin',body).innerHTML=`<div class="done">🎉 ممتاز! اخترت الرمز الصحيح لكل تعليمة.</div><div class="big" style="margin-top:8px">${renderFlow(DBLSTEPS,{color:'#0d9488',states:DBL.map(()=>'ok')})}</div>`+nextBtn();
+        st.done[1]=true;nav();const b=$('.b-nx',body);if(b)b.onclick=()=>{st.stage=3;go()};
+      }
+    }
+    function tryPlace(shape,i){
+      if(slots[i])return;const d=DBL[i],el=$(`.slot[data-i="${i}"]`,body);
+      if(SH[d.role]===shape){slots[i]=shape;msg.className='msg ok';msg.textContent=`✔ «${d.text}» هي تعليمة ${KIND_NAME[d.role]}، ورمزها ${SHAPE_NAME[shape]}.`;draw()}
+      else{el.classList.add('bad');setTimeout(()=>el.classList.remove('bad'),400);msg.className='msg no';msg.textContent=`✖ ${SHAPE_NAME[shape]} ${SHAPE_FN[shape]} أما «${d.text}» فهي تعليمة من نوع: ${KIND_NAME[d.role]}.`}
+    }
+    body.onclick=e=>{
+      const p=e.target.closest('.pb'),s=e.target.closest('.slot');
+      if(p){sel=sel===p.dataset.p?null:p.dataset.p;draw()}else if(s&&sel)tryPlace(sel,+s.dataset.i);
+    };
+    body.ondragstart=e=>{const p=e.target.closest('.pb');if(p){e.dataTransfer.setData('text/plain',p.dataset.p);sel=p.dataset.p}};
+    body.ondragover=e=>{if(e.target.closest('.slot'))e.preventDefault()};
+    body.ondrop=e=>{const s=e.target.closest('.slot');if(s){e.preventDefault();tryPlace(e.dataTransfer.getData('text/plain'),+s.dataset.i)}};
+    draw();
+  }
+  /* المرحلة 3 */
+  function stage3(){
+    const Q=[
+     {t:'node',q:'انقر على الرمز الذي يتم فيه <b>إدخال البيانات</b>.',a:1,ok:'✔ «أدخل N» يقرأ القيمة من المستخدم.'},
+     {t:'node',q:'انقر على الرمز الذي تتم فيه <b>العملية الحسابية</b>.',a:2,ok:'✔ المستطيل: D ← 2 × N هو الحساب.'},
+     {t:'node',q:'انقر على الرمز الذي <b>يعرض النتيجة</b>.',a:3,ok:'✔ «اكتب D» يعرض الناتج للمستخدم.'},
+     {t:'opt',q:'إذا أدخلنا <span class="f">N = 7</span> فما الذي سيعرضه المخطط؟',o:[['9','لقد جمعت بدل أن تضرب: العملية هي 2 × N.'],['7','هذه قيمة N المُدخلة، أما المعروض فهو D بعد الحساب.'],['14','✔ D = 2 × 7 = 14'],['27','راجع العملية: D ← 2 × N، فنضرب N في 2 فقط.']],a:2}
+    ];
+    let qi=0;const states={};
+    body.innerHTML=`<h3>حدّد دور كل رمز</h3><div class="two"><div style="text-align:center" class="fl"></div><div><div class="qq"></div><div class="msg">أجب عن الأسئلة بالترتيب.</div><div class="fin"></div></div></div>`;
+    const msg=$('.msg',body);
+    function draw(){
+      $('.fl',body).innerHTML=renderFlow(DBLSTEPS,{color:'#0d9488',states,pick:qi<3});
+      const q=Q[qi];
+      if(!q){$('.qq',body).innerHTML='';$('.fin',body).innerHTML='<div class="done">🏆 رائع! حدّدت دور كل رمز في المخطط.</div>';st.done[2]=true;nav();return}
+      $('.qq',body).innerHTML=`<p><b>السؤال ${qi+1} / 4:</b> ${q.q}</p>`+(q.t==='opt'?`<div class="opts">${q.o.map((o,i)=>`<button class="opt" data-o="${i}">${o[0]}</button>`).join('')}</div>`:'');
+    }
+    body.onclick=e=>{
+      const q=Q[qi];if(!q)return;
+      if(q.t==='node'){
+        const g=e.target.closest('g[data-i]');if(!g)return;const i=+g.dataset.i;
+        if(i===q.a){states[i]='ok';msg.className='msg ok';msg.textContent=q.ok;qi++;draw()}
+        else{const s=DBLSTEPS[i];msg.className='msg no';msg.textContent=`✖ هذا الرمز هو «${s.text}» وهو ${SHAPE_NAME[SH[s.kind]]}: ${SHAPE_FN[SH[s.kind]]} فكّر في الرمز الذي يناسب السؤال.`}
+      }else{
+        const o=e.target.closest('.opt');if(!o)return;const i=+o.dataset.o;
+        if(i===q.a){o.classList.add('right');msg.className='msg ok';msg.textContent=q.o[i][1];qi++;setTimeout(draw,700)}
+        else{o.classList.add('wrong');o.disabled=true;msg.className='msg no';msg.textContent='✖ '+q.o[i][1]}
+      }
+    };
+    body.onclick=body.onclick;body.ondragstart=null;body.ondragover=null;body.ondrop=null;
+    draw();
+  }
+  go();
+}
+
+/* ============ تحدي الفهم ============ */
+const QZ=[
+ {t:'mcq',q:'ما وظيفة متوازي الأضلاع؟',o:[['تنفيذ عملية حسابية','لا، العمليات الحسابية تُكتب داخل المستطيل.'],['إدخال البيانات وإخراج النتائج','✔ بالضبط: «أدخل A» و«اكتب S» يُكتبان داخل متوازي الأضلاع.'],['اتخاذ قرار بنعم أو لا','لا، القرار من وظيفة المعين.'],['تحديد بداية المخطط','لا، البداية والنهاية من وظيفة الشكل البيضاوي.']],a:1},
+ {t:'shape',q:'أي رمز يمثل <b>عملية حسابية</b>؟',o:[['oval','البيضاوي للبداية والنهاية فقط.'],['io','متوازي الأضلاع للإدخال والإخراج.'],['proc','✔ المستطيل هو رمز المعالجة والعمليات الحسابية.'],['dec','المعين للقرارات (نعم / لا).']],a:2},
+ {t:'mcq',q:'أين نضع «البداية» و«النهاية» في المخطط؟',o:[['البداية في الوسط والنهاية في الأسفل','البداية تكون في أول المخطط لا في وسطه.'],['البداية في الأعلى والنهاية في الأسفل','✔ نبدأ من الأعلى وننتهي في الأسفل، بالشكل البيضاوي.'],['البداية في الأسفل والنهاية في الأعلى','هذا يعاكس اتجاه التنفيذ.'],['لا نحتاج إليهما','نحتاج إليهما دائمًا لنعرف أين يبدأ البرنامج وأين ينتهي.']],a:1},
+ {t:'mcq',q:'ماذا يحدث إذا غيّرنا قيمة أحد المتغيرات المُدخلة (مثل B) قبل التنفيذ؟',o:[['تبقى النتيجة نفسها دائمًا','لا، النتيجة تُحسب من القيم المُدخلة فإذا تغيّرت تغيّرت النتيجة.'],['تتغير النتيجة النهائية لأن المخطط يحسب بالقيم الجديدة','✔ المخطط نفسه لا يتغير، لكن قيم المتغيرات والنتيجة تتغير.'],['يتوقف المخطط عن العمل','لا، المخطط يعمل بأي قيمة مناسبة.'],['تتغير أشكال الرموز','لا، الرموز والأسهم ثابتة؛ القيم هي التي تتغير.']],a:1},
+ {t:'num',q:'في مخطط مجموع عددين (<span class="f">S ← A + B</span>) أدخلنا <span class="f">A = 5</span> و<span class="f">B = 10</span>. ما قيمة S التي تُعرض؟',flow:'sum',a:15,h1:'S تساوي مجموع القيمتين المُدخلتين، فعوّض A وB في العملية.',trace:[['أدخل A','5','—','—'],['أدخل B','5','10','—'],['S ← A + B','5','10','15']],tv:['A','B','S']},
+ {t:'num',q:'تتبّع المخطط الآتي وحدّد <b>النتيجة النهائية</b> المعروضة (علمًا أن A = 6).',flow:'trace',a:18,h1:'ابدأ بالترتيب: A = 6 ثم احسب B ثم استعمل B في حساب S.',trace:[['أدخل A','6','—','—'],['B ← A × 2','6','12','—'],['S ← A + B','6','12','18'],['اكتب S','6','12','18']],tv:['A','B','S']}
+];
+const TRACEFLOW=[{kind:'start',text:'بداية'},{kind:'in',text:'أدخل A  (A = 6)'},{kind:'proc',text:'B ← A × 2'},{kind:'proc',text:'S ← A + B'},{kind:'out',text:'اكتب S'},{kind:'end',text:'نهاية'}];
+function initQuiz(root){
+  let i=0,score=0,tries=0;
+  root.innerHTML=`<div class="card story" style="--c:#ea580c"><h2>🎯 تحدي الفهم</h2><p>ست أسئلة قصيرة ومتدرجة. لن يظهر الحل قبل أن تحاول.</p></div><div class="card qbox"></div>`;
+  const box=$('.qbox',root);
+  function draw(){
+    if(i>=QZ.length){
+      const pct=score/QZ.length;
+      box.innerHTML=`<div class="final"><div class="big">${pct>=.85?'🏆':pct>=.6?'👏':'💪'}</div><h2>النتيجة: ${score} / ${QZ.length}</h2><p>${pct>=.85?'ممتاز! تتقن قراءة المخططات الانسيابية.':pct>=.6?'جيد جدًا! راجع الرموز ثم أعد المحاولة.':'لا بأس! عُد إلى الرموز والمحاكاات ثم حاول من جديد.'}</p><button class="btn b-re" style="--c:#ea580c">↺ إعادة التحدي</button></div>`;
+      $('.b-re',box).onclick=()=>{i=0;score=0;tries=0;draw()};return;
+    }
+    const q=QZ[i];tries=0;
+    let h=`<div class="prog"><div style="width:${i/QZ.length*100}%"></div></div><p><b>السؤال ${i+1} من ${QZ.length}</b></p><p style="font-size:1.1rem">${q.q}</p>`;
+    if(q.flow==='sum')h+=`<div style="text-align:center;max-width:300px;margin:auto">${renderFlow(CFG.sum.steps,{color:'#2563eb'})}</div>`;
+    if(q.flow==='trace')h+=`<div style="text-align:center;max-width:300px;margin:auto">${renderFlow(TRACEFLOW,{color:'#ea580c'})}</div>`;
+    if(q.t==='num')h+=`<p><input class="num" type="number" step="any" placeholder="الجواب"> <button class="btn b-ck" style="--c:#ea580c">تحقّق</button></p>`;
+    else h+=`<div class="opts">${q.o.map((o,k)=>`<button class="opt" data-o="${k}">${q.t==='shape'?miniShape(o[0],'#ea580c',''):''}${q.t==='shape'?SHAPE_NAME[o[0]]:o[0]}</button>`).join('')}</div>`;
+    h+=`<div class="msg">${q.t==='num'?'اكتب الجواب ثم اضغط «تحقّق».':'اختر الجواب الصحيح.'}</div><div class="nxt"></div>`;
+    box.innerHTML=h;
+    const msg=$('.msg',box);
+    function win(extra){
+      score+=tries===0?1:tries===1?.5:0;
+      msg.className='msg ok';msg.innerHTML=extra;
+      $('.nxt',box).innerHTML=`<button class="btn b-n" style="--c:#ea580c">${i<QZ.length-1?'السؤال التالي ⏭':'عرض النتيجة'}</button>`;
+      $('.b-n',box).onclick=()=>{i++;draw()};
+    }
+    if(q.t==='num'){
+      const inp=$('.num',box),ck=$('.b-ck',box);
+      const submit=()=>{
+        const v=parseFloat(inp.value);if(!isFinite(v)){msg.className='msg no';msg.textContent='اكتب عددًا.';return}
+        if(Math.abs(v-q.a)<1e-9){inp.disabled=true;ck.disabled=true;win('✔ صحيح! النتيجة هي '+q.a+'.')}
+        else{tries++;msg.className='msg no';
+          if(tries===1)msg.textContent='✖ ليست الإجابة الصحيحة. '+q.h1;
+          else{msg.innerHTML='✖ حاول مجددًا، وإليك جدول التتبع للمساعدة:'+`<div class="tracewrap"><table class="tr" style="--t:#ffedd5;--c:#ea580c"><thead><tr><th>التعليمة</th>${q.tv.map(x=>`<th class="f">${x}</th>`).join('')}</tr></thead><tbody>${q.trace.map(r=>`<tr><td>${r[0]}</td>${r.slice(1).map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`}}
+      };
+      ck.onclick=submit;inp.onkeydown=e=>{if(e.key==='Enter')submit()};
+    }else{
+      box.onclick=e=>{
+        const o=e.target.closest('.opt');if(!o||o.disabled)return;const k=+o.dataset.o;
+        if(k===q.a){$$('.opt',box).forEach(b=>b.disabled=true);o.classList.add('right');win(q.o[k][1].replace(/^✔\s*/,'✔ '))}
+        else{tries++;o.classList.add('wrong');o.disabled=true;msg.className='msg no';msg.textContent='✖ '+q.o[k][1]+' جرّب إجابة أخرى.'}
+      };
+    }
+  }
+  draw();
+}
+
+/* ============ المقارنة ============ */
+function appInfo(c){
+  const ins=c.steps.filter(s=>s.kind==='in').map(s=>s.var),procs=c.steps.filter(s=>s.kind==='proc'),outs=c.steps.filter(s=>s.kind==='out').map(s=>s.var);
+  return {ins,procs:procs.map(p=>p.text),outs,vars:c.trace,n:c.steps.length,cnt:`${c.steps.filter(s=>s.kind==='in').length} إدخال، ${procs.length} معالجة، ${outs.length} إخراج`};
+}
+function initCompare(root){
+  const keys=Object.keys(CFG);let on=new Set(keys);
+  root.innerHTML=`<div class="card story" style="--c:#0d9488"><h2>⚖️ المقارنة بين التطبيقات الأربعة</h2><p>اضغط على اسم تطبيق لإظهاره أو إخفائه، وقارن بين البيانات والمتغيرات والعمليات والنتائج. رموز المخططات واحدة في كل التطبيقات، ولكل تطبيق لون مميز.</p><div class="chips"></div></div><div class="card"><div class="cmpwrap"></div><div class="minis"></div><div class="tip" style="margin-top:12px">💡 <b>ما الثابت؟</b> دائمًا: بداية ← إدخال ← معالجة ← إخراج ← نهاية. <b>ما المتغيّر؟</b> المعطيات والصيغة الحسابية فقط.</div></div>`;
+  function draw(){
+    $('.chips',root).innerHTML=keys.map(k=>`<button class="${on.has(k)?'on':''}" data-k="${k}" style="--c:${CFG[k].color}">${CFG[k].nav}</button>`).join('');
+    const ks=keys.filter(k=>on.has(k));
+    if(!ks.length){$('.cmpwrap',root).innerHTML='<p>اختر تطبيقًا واحدًا على الأقل.</p>';$('.minis',root).innerHTML='';return}
+    const I={};ks.forEach(k=>I[k]=appInfo(CFG[k]));
+    const row=(t,fn)=>`<tr><th class="rh">${t}</th>${ks.map(k=>`<td>${fn(k,I[k],CFG[k])}</td>`).join('')}</tr>`;
+    $('.cmpwrap',root).innerHTML=`<table class="cmp"><thead><tr><th class="rh" style="background:#fff"></th>${ks.map(k=>`<th style="background:${CFG[k].color}" data-go="${k}">${CFG[k].nav}</th>`).join('')}</tr></thead><tbody>
+     ${row('البيانات المدخلة',(k,i)=>i.ins.map(x=>`<span class="f">${x}</span>`).join(' ، '))}
+     ${row('المتغيرات المستعملة',(k,i)=>i.vars.map(x=>`<span class="f">${x}</span>`).join(' ، '))}
+     ${row('العملية الحسابية',(k,i)=>i.procs.map(x=>`<span class="f">${x}</span>`).join('<br>'))}
+     ${row('النتيجة المعروضة',(k,i,c)=>`<span class="f">${i.outs[0]}</span><br>${c.result}`)}
+     ${row('عدد خطوات المخطط',(k,i)=>`<b style="font-size:1.3rem">${i.n}</b>`)}
+     ${row('تفصيل الرموز',(k,i)=>i.cnt+'<br>+ بداية ونهاية')}
+     ${row('مثال',(k,i,c)=>`<span class="f">${c.ex}</span>`)}
+     </tbody></table><p style="color:#64748b;font-size:.85rem">انقر على عنوان العمود للانتقال إلى محاكاته.</p>`;
+    $('.minis',root).innerHTML=ks.map(k=>`<div class="card" style="border-top:6px solid ${CFG[k].color}"><b>${CFG[k].nav}</b>${renderFlow(CFG[k].steps,{color:CFG[k].color,finished:true})}</div>`).join('');
+  }
+  root.onclick=e=>{
+    const b=e.target.closest('.chips button');
+    if(b){const k=b.dataset.k;on.has(k)?on.delete(k):on.add(k);draw();return}
+    const h=e.target.closest('th[data-go]');if(h)show(h.dataset.go);
+  };
+  draw();
+}
+
+/* ============ تحدي بناء المخطط ============ */
+const OPT={};
+(function(){
+  const m=(id,t,k,o)=>OPT[id]=Object.assign({id,t,k},o||{});
+  m('start','بداية','start');m('end','نهاية','end');
+  ['A','B','C','L','W','R'].forEach(x=>m('in'+x,'أدخل '+x,'in',{w:x}));
+  m('outS','اكتب S','out',{r:['S']});m('outP','اكتب P','out',{r:['P']});
+  m('sum3','S ← A + B + C','proc',{w:'S',r:['A','B','C'],f:v=>v.A+v.B+v.C});
+  m('sum2','S ← A + B','proc',{w:'S',r:['A','B'],f:v=>v.A+v.B});
+  m('prod3','S ← A × B × C','proc',{w:'S',r:['A','B','C'],f:v=>v.A*v.B*v.C});
+  m('area','S ← L × W','proc',{w:'S',r:['L','W'],f:v=>v.L*v.W});
+  m('sumLW','S ← L + W','proc',{w:'S',r:['L','W'],f:v=>v.L+v.W});
+  m('perim','P ← 2 × (L + W)','proc',{w:'P',r:['L','W'],f:v=>2*(v.L+v.W)});
+  m('perimB1','P ← 2 × L + W','proc',{w:'P',r:['L','W'],f:v=>2*v.L+v.W});
+  m('perimB2','P ← L + W','proc',{w:'P',r:['L','W'],f:v=>v.L+v.W});
+  m('circ','S ← 3.14 × R × R','proc',{w:'S',r:['R'],f:v=>3.14*v.R*v.R});
+  m('circB1','S ← 3.14 × R × 2','proc',{w:'S',r:['R'],f:v=>3.14*v.R*2});
+  m('circB2','S ← 3.14 × R','proc',{w:'S',r:['R'],f:v=>3.14*v.R});
+  m('circB3','S ← 2 × 3.14 × R','proc',{w:'S',r:['R'],f:v=>2*3.14*v.R});
+})();
+const SIT=[
+ {id:'s3',nav:'مجموع ثلاثة أعداد',color:'#2563eb',story:'اكتب مخططًا يطلب ثلاثة أعداد A وB وC، ثم يحسب مجموعها S ويعرضه.',
+  need:['start','inA','inB','inC','sum3','outS','end'],pool:['start','end','inA','inB','inC','inL','sum3','sum2','prod3','outS'],
+  bad:{sum2:'هذه التعليمة تجمع عددين فقط، والوضعية فيها ثلاثة أعداد.',prod3:'هذه عملية ضرب، والمطلوب هو المجموع.'},
+  vars:{A:4,B:7,C:2},min:-999,max:999,final:v=>`S = ${fmt(v.S)}`},
+ {id:'ar',nav:'مساحة مستطيل',color:'#16a34a',story:'اكتب مخططًا يحسب مساحة مستطيل: تُدخل أنت الطول والعرض بالقيم التي تختارها، ثم يُعرض الناتج.',
+  need:['start','inL','inW','area','outS','end'],pool:['start','end','inL','inW','inA','area','sumLW','perim','outS','outP'],
+  bad:{sumLW:'الجمع لا يعطي المساحة. المساحة عدد المربعات الوحدوية داخل المستطيل.',perim:'هذه صيغة المحيط وليست المساحة.',outP:'المتغير P لم نحسبه في هذه الوضعية. ماذا نريد أن نعرض؟'},
+  vars:{L:8,W:4},min:0.1,max:1000,final:v=>`S = ${fmt(v.S)} وحدة مربعة`},
+ {id:'pr',nav:'محيط مستطيل',color:'#0d9488',story:'اكتب مخططًا يحسب محيط مستطيل انطلاقًا من طوله L وعرضه W ويعرض النتيجة P.',
+  need:['start','inL','inW','perim','outP','end'],pool:['start','end','inL','inW','perim','perimB1','perimB2','area','outS','outP'],
+  bad:{perimB1:'انتبه لترتيب العمليات: 2 × L + W تضاعف الطول فقط. المحيط يتطلب مضاعفة مجموع الطول والعرض معًا (الأقواس).',perimB2:'L + W هو نصف المحيط فقط.',area:'هذه صيغة المساحة وليست المحيط.',outS:'المتغير S لا قيمة له في هذه الوضعية. ما الذي نحسبه؟'},
+  vars:{L:8,W:4},min:0.1,max:1000,final:v=>`P = ${fmt(v.P)}`},
+ {id:'ci',nav:'مساحة دائرة',color:'#ea580c',story:'اكتب مخططًا يحسب مساحة دائرة انطلاقًا من نصف قطرها R (π = 3.14) ويعرض النتيجة S.',
+  need:['start','inR','circ','outS','end'],pool:['start','end','inR','inL','circ','circB1','circB2','circB3','outS','outP'],
+  bad:{circB1:'ضربت في 2 بدل أن تضرب في R مرة ثانية: المساحة تعتمد على مربع نصف القطر R × R.',circB2:'ينقص عامل: مساحة الدائرة تتطلب R × R وليس R وحدها.',circB3:'هذه صيغة محيط الدائرة وليست المساحة.',outP:'المتغير P لا قيمة له هنا. ما الذي نحسبه؟'},
+  vars:{R:3},min:0.1,max:1000,final:v=>`S = ${fmt(v.S)} وحدة مربعة`}
+];
+function checkBuild(sit,blocks){
+  const errs={},notes=[];
+  if(!blocks.length){notes.push('أضف رموزًا إلى مخططك أولًا.');return {errs,notes,ok:false}}
+  const def=new Set(),used=new Set(),last=blocks.length-1;
+  blocks.forEach((b,i)=>{
+    const o=OPT[b.opt];if(!o){errs[i]='اختر التعليمة المناسبة لهذا الرمز.';return}
+    used.add(o.id);
+    const e=[];
+    if(SH[o.k]!==b.shape)e.push(`رمز غير مناسب: ${SHAPE_NAME[b.shape]} ${SHAPE_FN[b.shape]} أما «${o.t}» فهي تعليمة ${KIND_NAME[o.k]}.`);
+    if(sit.bad[o.id])e.push(sit.bad[o.id]);
+    else if(!sit.need.includes(o.id))e.push(`هذه التعليمة لا تخدم الوضعية المطروحة.`);
+    if(o.k==='start'&&i!==0)e.push('البداية يجب أن تكون أول رمز في المخطط.');
+    if(o.k==='end'&&i!==last)e.push('النهاية يجب أن تكون آخر رمز في المخطط.');
+    if(o.r)o.r.forEach(x=>{if(!def.has(x)&&!e.length)e.push(`المتغير ${x} لا قيمة له بعد في هذه المرحلة: يجب إدخاله أو حسابه قبل استعماله.`)});
+    if(o.k==='in'&&def.has(o.w))e.push(`أدخلت المتغير ${o.w} مرتين.`);
+    if(o.w)def.add(o.w);
+    if(e.length)errs[i]=e[0];
+  });
+  if(blocks[0]&&OPT[blocks[0].opt]&&OPT[blocks[0].opt].k!=='start'&&!errs[0])errs[0]='المخطط يجب أن يبدأ بالرمز «بداية».';
+  const miss=sit.need.filter(id=>!used.has(id));
+  if(miss.some(id=>OPT[id].k==='start'))notes.push('ينقص مخططك رمز البداية.');
+  if(miss.some(id=>OPT[id].k==='in'))notes.push('ينقص مخططك إدخال بعض المعطيات اللازمة.');
+  if(miss.some(id=>OPT[id].k==='proc'))notes.push('ينقص مخططك رمز المعالجة (العملية الحسابية الصحيحة).');
+  if(miss.some(id=>OPT[id].k==='out'))notes.push('ينقص مخططك رمز عرض النتيجة المطلوبة.');
+  if(miss.some(id=>OPT[id].k==='end'))notes.push('ينقص مخططك رمز النهاية.');
+  const dup=blocks.length-new Set(blocks.map(b=>b.opt).filter(Boolean)).size;
+  if(dup>0&&!Object.keys(errs).length)notes.push('هناك تعليمات مكرّرة في مخططك.');
+  return {errs,notes,ok:!Object.keys(errs).length&&!notes.length&&blocks.length===sit.need.length};
+}
+function initBuild(root){
+  let si=0,blocks=[],res=null,sim=null;
+  root.innerHTML=`<div class="card story" style="--c:#2563eb"><h2>🏗️ تحدّي بناء المخطط</h2><p>لن نعرض لك المخطط جاهزًا: ابنِه بنفسك. أضف الرموز، اختر شكل كل رمز والتعليمة المناسبة له، رتّبها بالأسهم ▲▼ ثم اضغط «تحقّق». عند النجاح تشغّل مخططك بقيم تختارها.</p><div class="tabs2"></div></div><div class="card bbody"></div>`;
+  function tabs(){$('.tabs2',root).innerHTML=SIT.map((s,i)=>`<button class="${i===si?'on':''}" data-s="${i}" style="--c:${s.color}">${s.nav}</button>`).join('')}
+  $('.tabs2',root).onclick=e=>{const b=e.target.closest('button');if(b){si=+b.dataset.s;blocks=[];res=null;draw()}};
+  function draw(){
+    tabs();const sit=SIT[si],body=$('.bbody',root);
+    if(sim){sim.stop();sim=null}
+    const group=(k,l)=>`<optgroup label="${l}">${sit.pool.filter(id=>OPT[id].k===k).map(id=>`<option value="${id}">${esc(OPT[id].t)}</option>`).join('')}</optgroup>`;
+    const optHtml=sel=>`<option value="">— اختر التعليمة —</option>${group('start','بداية / نهاية').replace('</optgroup>',sit.pool.filter(id=>OPT[id].k==='end').map(id=>`<option value="${id}">${esc(OPT[id].t)}</option>`).join('')+'</optgroup>')}${group('in','إدخال')}${group('proc','معالجة')}${group('out','إخراج')}`.replace(`value="${sel}"`,`value="${sel}" selected`);
+    const steps=blocks.map((b,i)=>({shape:b.shape,kind:'proc',text:OPT[b.opt]?OPT[b.opt].t:'؟'}));
+    const states={};if(res){blocks.forEach((b,i)=>states[i]=res.errs[i]?'err':'ok')}
+    body.innerHTML=`<div style="--c:${sit.color};--t:${TINT[sit.color]}"><div class="story card" style="--c:${sit.color}"><b>الوضعية:</b> ${sit.story}</div>
+     <div class="two" style="margin-top:12px"><div><h3>رموز مخططك</h3><div class="rows">${blocks.map((b,i)=>`<div class="brow ${res?(res.errs[i]?'err':'good'):''}" data-i="${i}"><span class="bn">${i+1}</span><select class="bs">${['oval','io','proc','dec'].map(s=>`<option value="${s}" ${b.shape===s?'selected':''}>${SHAPE_NAME[s]}</option>`).join('')}</select><select class="bo">${optHtml(b.opt)}</select><button data-a="up">▲</button><button data-a="dn">▼</button><button data-a="del">✖</button></div>${res&&res.errs[i]?`<div class="bfb">✖ ${res.errs[i]}</div>`:''}`).join('')||'<p style="color:#64748b">لا توجد رموز بعد. اضغط «إضافة رمز».</p>'}</div>
+       <div style="margin-top:10px"><button class="btn b-add" style="--c:${sit.color}">➕ إضافة رمز</button><button class="btn b-ck" style="--c:#16a34a">✔ تحقّق من مخططي</button><button class="btn sec b-clr">🗑 مسح</button></div>
+       <div class="gmsg"></div></div>
+      <div style="text-align:center"><h3>معاينة مخططك</h3>${blocks.length?renderFlow(steps,{color:sit.color,states}):'<p style="color:#64748b">ستظهر هنا رموز مخططك متصلة بالأسهم.</p>'}</div></div>
+      <div class="runhost" style="margin-top:12px"></div></div>`;
+    blocks.forEach((b,i)=>{const sel=$(`.brow[data-i="${i}"] .bo`,body);if(sel)sel.value=b.opt});
+    const g=$('.gmsg',body);
+    if(res){
+      if(res.ok){g.innerHTML='<div class="msg ok">🎉 مخطط صحيح! الرموز مناسبة والترتيب سليم والصيغة صحيحة. شغّل مخططك أدناه بالقيم التي تختارها.</div>'}
+      else if(res.notes.length)g.innerHTML='<div class="msg no">'+res.notes.map(n=>'• '+n).join('<br>')+(Object.keys(res.errs).length?'<br>• راجع الرموز المُلوّنة بالأحمر.':'')+'</div>';
+      else g.innerHTML='<div class="msg no">راجع الرموز المُلوّنة بالأحمر.</div>';
+    }
+    if(res&&res.ok){
+      const st=blocks.map(b=>{const o=OPT[b.opt];return {kind:o.k,text:o.t,var:o.w||(o.r&&o.r[0]),calc:o.f}});
+      const vars=Object.keys(sit.vars).map(n=>({n,label:'قيمة '+n,def:sit.vars[n],min:sit.min,max:sit.max}));
+      const tv=[...new Set(blocks.map(b=>OPT[b.opt]).filter(o=>o.w).map(o=>o.w))];
+      $('.runhost',body).innerHTML='<h3>▶ شغّل مخططك</h3><div class="rh"></div>';
+      sim=makeSim({color:sit.color,steps:st,vars,trace:tv,final:sit.final,intro:'غيّر القيم كما تشاء ثم نفّذ مخططك خطوة بخطوة.'},$('.rh',body));
+    }
+  }
+  function sync(){res=null}
+  root.addEventListener('click',e=>{
+    const body=$('.bbody',root);if(!body.contains(e.target))return;
+    const sit=SIT[si];
+    if(e.target.closest('.b-add')){blocks.push({shape:'proc',opt:''});sync();draw();return}
+    if(e.target.closest('.b-clr')){blocks=[];sync();draw();return}
+    if(e.target.closest('.b-ck')){res=checkBuild(sit,blocks);draw();return}
+    const a=e.target.closest('[data-a]');
+    if(a){const i=+a.closest('.brow').dataset.i;
+      if(a.dataset.a==='del')blocks.splice(i,1);
+      else if(a.dataset.a==='up'&&i>0)[blocks[i-1],blocks[i]]=[blocks[i],blocks[i-1]];
+      else if(a.dataset.a==='dn'&&i<blocks.length-1)[blocks[i+1],blocks[i]]=[blocks[i],blocks[i+1]];
+      sync();draw()}
+  });
+  root.addEventListener('change',e=>{
+    const r=e.target.closest('.brow');if(!r)return;const i=+r.dataset.i;
+    if(e.target.classList.contains('bs'))blocks[i].shape=e.target.value;
+    if(e.target.classList.contains('bo'))blocks[i].opt=e.target.value;
+    sync();draw();
+  });
+  draw();
+}
+
+/* ============ تمرين: معدل المعلوماتية (قرار ناجح / راسب) ============ */
+function renderAvgFlow(steps,o={}){
+  const id='ah'+(++uid),col=o.color||'#7c3aed';
+  const G=[[70,10,200,46],[70,86,200,54],[70,170,200,54],[70,254,200,54],[70,338,200,54],[75,422,190,84],[205,546,130,54],[5,546,130,54],[70,640,200,46]];
+  let svg=`<svg class="flowsvg" viewBox="0 0 340 700" style="--c:${col};--t:${TINT[col]||'#ede9fe'};max-width:360px" role="img"><defs><marker id="${id}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#475569"/></marker></defs>`;
+  const ln=(d,mk)=>`<path d="${d}" fill="none" stroke="#475569" stroke-width="2" ${mk?`marker-end="url(#${id})"`:''}/>`;
+  for(let i=0;i<4;i++)svg+=ln(`M170 ${G[i][1]+G[i][3]} V${G[i+1][1]-1}`,true);
+  svg+=ln('M170 392 V421',true);
+  svg+=ln('M265 464 H270 V545',true)+ln('M75 464 H70 V545',true);
+  svg+=ln('M270 600 V620 H170 V639',true)+ln('M70 600 V620 H170',false);
+  svg+=`<text x="278" y="506" font-size="14" font-weight="700" fill="#166534">نعم</text><text x="62" y="506" font-size="14" font-weight="700" fill="#b91c1c" text-anchor="end">لا</text>`;
+  steps.forEach((s,i)=>{
+    const g=G[i],sh=s.shape||SH[s.kind];let cls='';
+    if(o.states&&o.states[i])cls=o.states[i];
+    else if(o.visited){if(o.active===i&&!o.finished)cls='active';else if(o.visited.has(i))cls='done'}
+    if(o.pick)cls+=' pick';
+    svg+=`<g data-i="${i}">${shapeEl(sh,g[0],g[1],g[2],g[3],cls)}<text class="nt ${cls.includes('active')?'on':''}" x="${g[0]+g[2]/2}" y="${g[1]+g[3]/2}" style="font-size:${s.text.length>18?12.5:14.5}px">${esc(s.text)}</text></g>`;
+  });
+  return svg+'</svg>';
+}
+function visAvg(S){
+  const m=S.v.M,has=m!==undefined,pass=has&&m>=10,pct=has?Math.max(0,Math.min(20,m))/20*100:0;
+  const bar=`<div dir="ltr" style="position:relative;margin:30px 6px 8px"><div class="trk" style="height:26px"><div class="fill" style="width:${pct}%;background:${has?(pass?'#16a34a':'#dc2626'):'#cbd5e1'}"></div></div><div style="position:absolute;left:50%;top:-6px;height:38px;border-left:3px dashed #0f172a"></div><div style="position:absolute;left:50%;top:-26px;transform:translateX(-50%);font-size:.85rem;font-weight:700">10 (حدّ النجاح)</div><div style="display:flex;justify-content:space-between;font-size:.8rem;color:#64748b;margin-top:2px"><span>0</span><span>20</span></div></div>`;
+  const badge=has&&S.screen.length?`<div style="text-align:center;font-size:1.6rem;font-weight:800;color:${pass?'#166534':'#991b1b'};background:${pass?'#dcfce7':'#fee2e2'};border-radius:12px;padding:8px;margin-top:8px">${pass?'✅ ناجح':'❌ راسب'}</div>`:'';
+  return {html:bar+badge,note:has?`<div class="calc">المعدل <span class="f">M = ${fmt(m)}</span> ${pass?'يساوي 10 أو أكثر':'أقل من 10'} ⇒ ${pass?'يتحقق الشرط':'لا يتحقق الشرط'} <span class="f">M ≥ 10</span></div>`:`<div class="tip">يظهر شريط المعدل بعد حساب M. الخط المتقطع عند 10 هو حدّ النجاح.</div>`};
+}
+const AVG={color:'#7c3aed',branch:true,layout:renderAvgFlow,visual:visAvg,visTitle:'📊 المعدل والقرار',
+ intro:'غيّر النقاط كما تشاء (مثلًا اجعلها ضعيفة لتجرّب مسار «راسب») ثم نفّذ المخطط خطوة بخطوة.',
+ vars:[{n:'F',label:'نقطة الفرض F',def:12,min:0,max:20},{n:'T',label:'نقطة التقويم المستمر T',def:9,min:0,max:20},{n:'E',label:'نقطة الاختبار E',def:11,min:0,max:20}],
+ trace:['F','T','E','M'],
+ final:v=>`المعدل <span class="f">M = ${fmt(v.M)}</span> ⇒ القرار: <b>${v.M>=10?'ناجح':'راسب'}</b>`,
+ steps:[
+  {kind:'start',text:'بداية',explain:()=>'نبدأ البرنامج. سنحسب معدل المادة ثم نقرّر: ناجح أم راسب؟'},
+  {kind:'in',text:'أدخل F',var:'F',explain:v=>`نقرأ نقطة الفرض ونخزنها في <span class="f">F</span> ⇒ <span class="f">F = ${fmt(v.F)}</span>`},
+  {kind:'in',text:'أدخل T',var:'T',explain:v=>`نقرأ نقطة التقويم المستمر ونخزنها في <span class="f">T</span> ⇒ <span class="f">T = ${fmt(v.T)}</span>`},
+  {kind:'in',text:'أدخل E',var:'E',explain:v=>`نقرأ نقطة الاختبار ونخزنها في <span class="f">E</span> ⇒ <span class="f">E = ${fmt(v.E)}</span>`},
+  {kind:'proc',text:'M ← (F + T + E) / 3',var:'M',calc:v=>(v.F+v.T+v.E)/3,explain:v=>`المعدل = مجموع النقاط ÷ عددها (3):<br><span class="f">M = (${P(v.F)} + ${P(v.T)} + ${P(v.E)}) / 3 = ${fmt(v.F+v.T+v.E)} / 3 = ${fmt(v.M)}</span>`},
+  {kind:'dec',text:'M ≥ 10 ؟',yes:6,no:7,test:v=>v.M>=10,explain:v=>{const y=v.M>=10;return `هنا <b>قرار</b> (المعين): نختبر الشرط <span class="f">M ≥ 10</span> أي هل <span class="f">${fmt(v.M)} ≥ 10</span> ؟<br>الجواب: <b>${y?'نعم':'لا'}</b> ← نتبع السهم «${y?'نعم':'لا'}» ونهمل الجهة الأخرى.`}},
+  {kind:'out',text:'اكتب «ناجح»',msg:'ناجح ✔',to:8,explain:()=>'تحقّق الشرط، فنعرض على الشاشة: <b>ناجح</b>.'},
+  {kind:'out',text:'اكتب «راسب»',msg:'راسب ✘',to:8,explain:()=>'لم يتحقق الشرط، فنعرض على الشاشة: <b>راسب</b>.'},
+  {kind:'end',text:'نهاية',explain:()=>'يلتقي المساران عند النهاية، وينتهي البرنامج ✔'}]};
+function initAvgPractice(host){
+  const R=()=>4+Math.floor(Math.random()*15);
+  let c,st,tries,mm;
+  function newCase(){c={F:R(),T:R(),E:R()};c.sum=c.F+c.T+c.E;c.M=c.sum/3;st=0;tries=0;mm={cls:'',txt:'ابدأ بالسؤال الأول.'};draw()}
+  function draw(){
+    const pass=c.sum>=30,states={};
+    if(st>0)states[5]='ok';
+    if(st>2)states[pass?6:7]='ok';
+    let q='';
+    if(st===0)q='<p><b>1)</b> انقر في المخطط على <b>رمز القرار</b>.</p>';
+    else if(st===1)q=`<p><b>2)</b> احسب المعدل <span class="f">M = (F + T + E) / 3</span> بالنقاط المعروضة أعلاه.</p><p><input class="num" type="number" step="any" placeholder="M"> <button class="btn b-ck" style="--c:#7c3aed">تحقّق</button></p>`;
+    else if(st===2)q=`<p><b>3)</b> المعدل <span class="f">M = ${fmt(Math.round(c.M*100)/100)}</span> تقريبًا. هل يتحقق الشرط <span class="f">M ≥ 10</span> ؟ ما قرارك؟</p><div class="opts"><button class="opt" data-d="1">ناجح</button><button class="opt" data-d="0">راسب</button></div>`;
+    else q=`<div class="done">🏆 أحسنت! تتبّعت المخطط بنفسك: المعدل ${fmt(Math.round(c.M*100)/100)} ⇒ <b>${pass?'ناجح':'راسب'}</b>.</div><p><button class="btn b-new" style="--c:#7c3aed">🎲 حالة جديدة</button></p>`;
+    host.innerHTML=`<div class="card" style="--c:#7c3aed;--t:#ede9fe"><h3>🧠 جرّب بنفسك: أنت من يُنفّذ المخطط</h3><p>نقاط تلميذ: <span class="f">F = ${c.F}</span> ، <span class="f">T = ${c.T}</span> ، <span class="f">E = ${c.E}</span> <button class="btn sec b-new" style="padding:4px 10px">🎲 حالة جديدة</button></p><div class="two"><div style="text-align:center">${renderAvgFlow(AVG.steps,{color:'#7c3aed',pick:st===0,states})}</div><div>${q}<div class="msg ${mm.cls}">${mm.txt}</div></div></div></div>`;
+    const inp=$('.num',host);if(inp)inp.onkeydown=e=>{if(e.key==='Enter')$('.b-ck',host).click()};
+  }
+  host.onclick=e=>{
+    if(e.target.closest('.b-new')){newCase();return}
+    const pass=c.sum>=30;
+    if(st===0){
+      const g=e.target.closest('g[data-i]');if(!g)return;const i=+g.dataset.i,s=AVG.steps[i];
+      if(i===5){st=1;tries=0;mm={cls:'ok',txt:'✔ المعين هو رمز القرار: يطرح سؤالًا جوابه «نعم» أو «لا» ويخرج منه سهمان.'}}
+      else mm={cls:'no',txt:`✖ هذا الرمز هو «${s.text}» وهو ${SHAPE_NAME[SH[s.kind]]} ${SHAPE_FN[SH[s.kind]]} ابحث عن رمز يخرج منه سهمان.`};
+      draw();return;
+    }
+    if(st===1&&e.target.closest('.b-ck')){
+      const v=parseFloat($('.num',host).value);
+      if(!isFinite(v))mm={cls:'no',txt:'اكتب عددًا.'};
+      else if(Math.abs(v-c.sum/3)<0.011){st=2;tries=0;mm={cls:'ok',txt:'✔ صحيح! المعدل محسوب جيدًا.'}}
+      else{tries++;mm={cls:'no',txt:tries===1?'✖ ليس صحيحًا. اجمع النقاط الثلاث أولًا ثم اقسم المجموع على 3.':`✖ حاول مرة أخرى: مجموع النقاط هو ${c.sum}، اقسمه على 3 (يكفي رقمان بعد الفاصلة).`}}
+      draw();return;
+    }
+    if(st===2){
+      const o=e.target.closest('.opt');if(!o)return;const yes=o.dataset.d==='1';
+      if(yes===pass){st=3;mm={cls:'ok',txt:pass?'✔ الشرط محقق فنتبع سهم «نعم».':'✔ الشرط غير محقق فنتبع سهم «لا».'}}
+      else mm={cls:'no',txt:'✖ قارن المعدل بالعدد 10 من جديد: إن كان M ≥ 10 نتبع سهم «نعم» ونعرض «ناجح»، وإلا نتبع سهم «لا».'};
+      draw();
+    }
+  };
+  newCase();
+}
+function initAvgPage(root){
+  root.innerHTML=`<div class="card story" style="--c:#7c3aed;--t:#ede9fe"><h2>📝 تمرين: معدل المعلوماتية وقرار ناجح / راسب</h2>
+   <p><b>وضعية مشكلة:</b> نريد برنامجًا يطلب نقاط التلميذ الثلاث في المعلوماتية (الفرض F، التقويم المستمر T، الاختبار E)، يحسب معدلها M، ثم <b>يقرّر</b>: إذا كان <span class="f">M ≥ 10</span> يعرض «ناجح»، وإلا يعرض «راسب».</p>
+   <p>مثال: <span class="ex">F = 12 ، T = 9 ، E = 11 ⇒ M ≈ 10.67 ⇒ ناجح</span></p>
+   <div class="tip">🔶 <b>جديد:</b> المعين يطرح سؤالًا جوابه «نعم» أو «لا» ويخرج منه سهمان، ثم يلتقي المساران عند النهاية. (لتبسيط التمرين نحسب المتوسط العادي للنقاط الثلاث.)</div></div>
+   <div class="simhost"></div><div class="prachost" style="margin-top:14px"></div>`;
+  makeSim(AVG,$('.simhost',root));
+  initAvgPractice($('.prachost',root));
+}
+
+/* ============ التنقل ============ */
+const PAGES=[
+ {id:'sym',t:'🔣 الرموز',c:'#2563eb',init:initSymbols},
+ {id:'sum',t:CFG.sum.nav,c:CFG.sum.color,init:r=>initSimPage(r,'sum')},
+ {id:'per',t:CFG.per.nav,c:CFG.per.color,init:r=>initSimPage(r,'per')},
+ {id:'are',t:CFG.are.nav,c:CFG.are.color,init:r=>initSimPage(r,'are')},
+ {id:'cir',t:CFG.cir.nav,c:CFG.cir.color,init:r=>initSimPage(r,'cir')},
+ {id:'avg',t:'⑤ تمرين: المعدل',c:'#7c3aed',init:initAvgPage},
+ {id:'ex',t:'🧩 أنا أنفّذ',c:'#0d9488',init:initExercise},
+ {id:'quiz',t:'🎯 تحدي الفهم',c:'#ea580c',init:initQuiz},
+ {id:'cmp',t:'⚖️ المقارنة',c:'#475569',init:initCompare},
+ {id:'bld',t:'🏗️ تحدي البناء',c:'#7c3aed',init:initBuild}
+];
+const KEY2PAGE={sum:'sum',per:'per',are:'are',cir:'cir'};
+function show(id){
+  id=KEY2PAGE[id]||id;
+  $$('.page').forEach(p=>p.classList.toggle('on',p.id==='p-'+id));
+  $$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.p===id));
+  window.scrollTo({top:0});
+}
+(function(){
+  $('#nav').innerHTML=PAGES.map(p=>`<button data-p="${p.id}" style="--c:${p.c}">${p.t}</button>`).join('');
+  $('#main').innerHTML=PAGES.map(p=>`<section class="page" id="p-${p.id}"></section>`).join('');
+  $('#nav').onclick=e=>{const b=e.target.closest('button');if(b)show(b.dataset.p)};
+  PAGES.forEach(p=>p.init($('#p-'+p.id)));
+  show('sym');
+})();
+</script>
+</body>
+</html>
